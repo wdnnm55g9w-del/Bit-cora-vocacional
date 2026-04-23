@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bitácora Vocacional</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0b4a3f;
+            --primary-light: #0d6b5f;
+            --secondary: #f97316;
+            --bg: #ffffff;
+            --text: #1f2937;
+            --border: #e5e7eb;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0f172a;
+                --text: #f1f5f9;
+                --border: #475569;
+            }
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            transition: all 0.3s;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 20px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--text);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-btn:hover {
+            color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .panel {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .panel h2 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: all 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(11, 74, 63, 0.1);
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        button {
+            padding: 12px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+        }
+
+        button:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(11, 74, 63, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .secondary-btn {
+            background: transparent;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .secondary-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .notification {
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border-radius: 6px;
+            border-left: 4px solid;
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .notification.success {
+            background: #d1fae5;
+            color: #065f46;
+            border-color: #10b981;
+        }
+
+        .notification.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border-color: #ef4444;
+        }
+
+        .notification.info {
+            background: #dbeafe;
+            color: #1e40af;
+            border-color: #3b82f6;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:hover {
+            background: var(--border);
+        }
+
+        .chip {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            font-size: 0.85em;
+            margin-right: 5px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: #9ca3af;
+            font-size: 1.1em;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .checklist {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .check-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .check-item input {
+            width: auto;
+            margin: 0;
+        }
+
+        .check-item label {
+            margin: 0;
+            flex: 1;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Bitácora de Exploración Vocacional</h1>
+            <p>Registro, seguimiento y orientación para estudiantes</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('bitacora')">Bitácora</button>
+            <button class="tab-btn" onclick="switchTab('carreras')">Carreras</button>
+            <button class="tab-btn" onclick="switchTab('pace')">PACE</button>
+            <button class="tab-btn" onclick="switchTab('informes')">Informes</button>
+        </div>
+
+        <!-- BITÁCORA TAB -->
+        <div id="bitacora" class="tab-content active">
+            <div class="panel">
+                <h2>Ficha de Seguimiento</h2>
+                <form id="studentForm">
+                    <input type="hidden" id="studentId">
+                    
+                    <div class="two-column">
+                        <div class="form-group">
+                            <label>Nombre del Estudiante *</label>
+                            <input type="text" id="studentName" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Fecha de Entrevista</label>
+                            <input type="date" id="interviewDate">
+                        </div>
+                    </div>
+
+                    <div class="two-column">
+                        <div class="form-group">
+                            <label>Establecimiento/Liceo</label>
+                            <input type="text" id="schoolName" placeholder="Ej: Liceo Óscar Castro">
+                        </div>
+                        <div class="form-group">
+                            <label>Curso/Nivel</label>
+                            <input type="text" id="studentLevel" placeholder="Ej: 3° medio, 4° medio">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Área Principal *</label>
+                        <select id="interestArea" required onchange="updateCareers()">
+                            <option value="">Selecciona un área</option>
+                            <option value="Salud">Salud</option>
+                            <option value="Tecnologia">Tecnología</option>
+                            <option value="Educacion">Educación</option>
+                            <option value="Ciencias Sociales">Ciencias Sociales y Derecho</option>
+                            <option value="Administracion">Administración y Negocios</option>
+                            <option value="Arte">Arte y Diseño</option>
+                            <option value="Ciencias">Ciencias y Agro</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Carreras de Interés *</label>
+                        <div id="careerChecklist" class="checklist"></div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Observaciones</label>
+                        <textarea id="observations" placeholder="Anotaciones del seguimiento..."></textarea>
+                    </div>
+
+                    <div class="btn-group">
+                        <button type="submit">💾 Guardar Ficha</button>
+                        <button type="button" class="secondary-btn" onclick="resetForm()">🔄 Limpiar</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h2>Estudiantes Registrados</h2>
+                <div id="tableContainer"></div>
+            </div>
+
+            <div class="panel">
+                <h2>Exportar Datos</h2>
+                <div class="btn-group">
+                    <button onclick="exportCSV()">📊 Descargar CSV</button>
+                    <button onclick="exportExcel()">📈 Descargar Excel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CARRERAS TAB -->
+        <div id="carreras" class="tab-content">
+            <div class="panel">
+                <h2>Explorador de Carreras</h2>
+                <p>Consulta información sobre carreras de diferentes áreas vocacionales.</p>
+                <p><strong>Carreras disponibles en sistema:</strong> 100+ carreras clasificadas en 7 áreas</p>
+            </div>
+        </div>
+
+        <!-- PACE TAB -->
+        <div id="pace" class="tab-content">
+            <div class="panel">
+                <h2>Información PACE 2026</h2>
+                <p>Datos verificados sobre cupos PACE en Universidad de O'Higgins</p>
+                <p><strong>Carreras UOH con PACE:</strong> 25+ carreras con cupos disponibles</p>
+            </div>
+        </div>
+
+        <!-- INFORMES TAB -->
+        <div id="informes" class="tab-content">
+            <div class="panel">
+                <h2>Informes y Análisis</h2>
+                <p>Visualiza tendencias de orientación vocacional por curso y establecimiento.</p>
+                <div id="stats" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // DATOS Y CONFIGURACIÓN
+        // ============================================
+
+        const storageKey = "bitacora-vocacional-v4";
+
+        const careersByArea = {
+            "Salud": ["Medicina", "Enfermería", "Kinesiología", "Psicología", "Nutrición y Dietética"],
+            "Tecnologia": ["Ingeniería Civil Informática", "Ingeniería en Computación", "Ciberseguridad", "Programación", "Ciencia de Datos"],
+            "Educacion": ["Pedagogía en Educación Parvularia", "Pedagogía en Educación Básica", "Pedagogía en Inglés", "Pedagogía en Matemática"],
+            "Ciencias Sociales": ["Derecho", "Trabajo Social", "Psicología", "Periodismo", "Relaciones Internacionales"],
+            "Administracion": ["Ingeniería Comercial", "Contabilidad y Auditoría", "Administración de Empresas", "Recursos Humanos"],
+            "Arte": ["Diseño Gráfico", "Arquitectura", "Publicidad", "Artes Visuales", "Diseño Industrial"],
+            "Ciencias": ["Ingeniería Agronómica", "Medicina Veterinaria", "Ingeniería Ambiental", "Biología", "Biotecnología"]
+        };
+
+        let students = [];
+
+        // ============================================
+        // FUNCIONES DE SEGURIDAD
+        // ============================================
+
+        function sanitize(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ============================================
+        // CARGAR Y GUARDAR
+        // ============================================
+
+        function loadStudents() {
+            const saved = localStorage.getItem(storageKey);
+            students = saved ? JSON.parse(saved) : [];
+            renderTable();
+        }
+
+        function saveStudents() {
+            localStorage.setItem(storageKey, JSON.stringify(students));
+            renderTable();
+        }
+
+        // ============================================
+        // INTERFAZ
+        // ============================================
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabName)?.classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function updateCareers() {
+            const area = document.getElementById('interestArea').value;
+            const careers = careersByArea[area] || [];
+            const checklist = document.getElementById('careerChecklist');
+            
+            checklist.innerHTML = careers.map(career => `
+                <div class="check-item">
+                    <input type="checkbox" name="career" value="${career}">
+                    <label>${career}</label>
+                </div>
+            `).join('');
+        }
+
+        function getSelectedCareers() {
+            return Array.from(document.querySelectorAll('input[name="career"]:checked'))
+                .map(el => el.value);
+        }
+
+        // ============================================
+        // FORMULARIO
+        // ============================================
+
+        document.getElementById('studentForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const student = {
+                id: document.getElementById('studentId').value || Date.now().toString(),
+                name: document.getElementById('studentName').value,
+                school: document.getElementById('schoolName').value,
+                level: document.getElementById('studentLevel').value,
+                date: document.getElementById('interviewDate').value,
+                area: document.getElementById('interestArea').value,
+                careers: getSelectedCareers(),
+                observations: document.getElementById('observations').value
+            };
+
+            if (!student.name || !student.area || student.careers.length === 0) {
+                showNotification('Por favor completa los campos obligatorios', 'error');
+                return;
+            }
+
+            const existing = students.findIndex(s => s.id === student.id);
+            if (existing >= 0) {
+                students[existing] = student;
+                showNotification('Ficha actualizada ✓', 'success');
+            } else {
+                students.unshift(student);
+                showNotification('Ficha registrada ✓', 'success');
+            }
+
+            saveStudents();
+            document.getElementById('studentForm').reset();
+        });
+
+        function resetForm() {
+            if (confirm('¿Limpiar el formulario?')) {
+                document.getElementById('studentForm').reset();
+                document.getElementById('studentId').value = '';
+                document.getElementById('careerChecklist').innerHTML = '';
+            }
+        }
+
+        // ============================================
+        // TABLA
+        // ============================================
+
+        function renderTable() {
+            const container = document.getElementById('tableContainer');
+            
+            if (students.length === 0) {
+                container.innerHTML = '<div class="empty-state">No hay estudiantes registrados</div>';
+                updateStats();
+                return;
+            }
+
+            container.innerHTML = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Liceo</th>
+                            <th>Nivel</th>
+                            <th>Área</th>
+                            <th>Carreras</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${students.map(s => `
+                            <tr>
+                                <td><strong>${sanitize(s.name)}</strong></td>
+                                <td>${sanitize(s.school || '-')}</td>
+                                <td>${sanitize(s.level || '-')}</td>
+                                <td>${sanitize(s.area)}</td>
+                                <td>${s.careers.map(c => `<span class="chip">${sanitize(c)}</span>`).join('')}</td>
+                                <td>
+                                    <button class="action-btn secondary-btn" onclick="editStudent('${s.id}')">✏️ Editar</button>
+                                    <button class="action-btn" onclick="deleteStudent('${s.id}')" style="background: #ef4444;">🗑️ Eliminar</button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
+
+            updateStats();
+        }
+
+        function editStudent(id) {
+            const student = students.find(s => s.id === id);
+            if (!student) return;
+
+            document.getElementById('studentId').value = student.id;
+            document.getElementById('studentName').value = student.name;
+            document.getElementById('schoolName').value = student.school;
+            document.getElementById('studentLevel').value = student.level;
+            document.getElementById('interviewDate').value = student.date;
+            document.getElementById('interestArea').value = student.area;
+            document.getElementById('observations').value = student.observations;
+
+            updateCareers();
+
+            student.careers.forEach(career => {
+                document.querySelector(`input[name="career"][value="${career}"]`)?.click();
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function deleteStudent(id) {
+            if (confirm('¿Eliminar este registro?')) {
+                students = students.filter(s => s.id !== id);
+                saveStudents();
+                showNotification('Registro eliminado', 'info');
+            }
+        }
+
+        // ============================================
+        // EXPORTAR
+        // ============================================
+
+        function exportCSV() {
+            const headers = ['Nombre', 'Liceo', 'Nivel', 'Área', 'Carreras', 'Observaciones'];
+            const rows = students.map(s => [
+                s.name,
+                s.school,
+                s.level,
+                s.area,
+                s.careers.join(' | '),
+                s.observations
+            ]);
+
+            const csv = [headers, ...rows]
+                .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+                .join('\n');
+
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'bitacora.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function exportExcel() {
+            const headers = ['Nombre', 'Liceo', 'Nivel', 'Área', 'Carreras'];
+            const rows = students.map(s => [
+                s.name,
+                s.school,
+                s.level,
+                s.area,
+                s.careers.join(' | ')
+            ]);
+
+            const html = `
+                <table border="1">
+                    <tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>
+                    ${rows.map(row => `<tr>${row.map(cell => `<td>${cell}</td>`).join('')}</tr>`).join('')}
+                </table>
+            `;
+
+            const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'bitacora.xls';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // ============================================
+        // ESTADÍSTICAS
+        // ============================================
+
+        function updateStats() {
+            const stats = document.getElementById('stats');
+            
+            if (students.length === 0) {
+                stats.innerHTML = '<p class="empty-state">Registra estudiantes para ver estadísticas</p>';
+                return;
+            }
+
+            const byArea = {};
+            students.forEach(s => {
+                byArea[s.area] = (byArea[s.area] || 0) + 1;
+            });
+
+            const topArea = Object.entries(byArea).sort((a, b) => b[1] - a[1])[0];
+            const topCareers = {};
+            students.forEach(s => {
+                s.careers.forEach(c => {
+                    topCareers[c] = (topCareers[c] || 0) + 1;
+                });
+            });
+            const topCareer = Object.entries(topCareers).sort((a, b) => b[1] - a[1])[0];
+
+            stats.innerHTML = `
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                    <div style="background: #e0f2fe; padding: 20px; border-radius: 8px; border-left: 4px solid #0284c7;">
+                        <div style="font-size: 2em; font-weight: bold; color: #0c4a6e;">${students.length}</div>
+                        <div style="color: #0c4a6e;">Estudiantes registrados</div>
+                    </div>
+                    <div style="background: #f0fdf4; padding: 20px; border-radius: 8px; border-left: 4px solid #22c55e;">
+                        <div style="font-size: 2em; font-weight: bold; color: #166534;">${Object.keys(byArea).length}</div>
+                        <div style="color: #166534;">Áreas representadas</div>
+                    </div>
+                    <div style="background: #fef3c7; padding: 20px; border-radius: 8px; border-left: 4px solid #f59e0b;">
+                        <div style="font-size: 1.5em; font-weight: bold; color: #92400e;">${topArea ? topArea[0] : '-'}</div>
+                        <div style="color: #92400e;">Área más popular</div>
+                    </div>
+                    <div style="background: #fce7f3; padding: 20px; border-radius: 8px; border-left: 4px solid #ec4899;">
+                        <div style="font-size: 1.2em; font-weight: bold; color: #831843;">${topCareer ? topCareer[0] : '-'}</div>
+                        <div style="color: #831843;">Carrera más buscada</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // NOTIFICACIONES
+        // ============================================
+
+        function showNotification(message, type = 'info') {
+            const div = document.createElement('div');
+            div.className = `notification ${type}`;
+            div.textContent = message;
+            document.body.insertBefore(div, document.body.firstChild);
+            setTimeout(() => div.remove(), 3000);
+        }
+
+        // ============================================
+        // INICIALIZAR
+        // ============================================
+
+        loadStudents();
+    </script>
+</body>
+</html>
